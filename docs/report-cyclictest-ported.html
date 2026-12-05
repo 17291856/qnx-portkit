@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>QNX portability report</title>
+<style>body{font:15px/1.5 system-ui;max-width:880px;margin:2rem auto;padding:0 1rem;color:#222}
+.score{font-size:64px;font-weight:700;color:#1e8449} .n{color:#888} details{border-bottom:1px solid #ddd;padding:.5rem 0}
+code{background:#f4f4f4;padding:0 .25rem} .pill{display:inline-block;padding:.1rem .6rem;border-radius:1rem;color:#fff;background:#1e8449}</style>
+<h1>QNX portability report</h1><p>/home/ivan/targets/rt-tests/src/cyclictest</p>
+<div><span class=score>98</span>/100 <span class=pill>ready</span></div>
+<p>2 source files &middot; <b>0</b> blockers &middot; <b>1</b> warnings &middot; <b>3</b> info
+&middot; verified against the QNX SDP headers &middot; 5 hits ignored (not compiled on QNX)</p>
+<details><summary><b style='color:#d68910'>WARN</b> /proc filesystem access <span class=n>x1</span></summary><p>QNX /proc layout differs (per-PID dirs with devctl). Use sysconf(), getrusage() or devctl(DCMD_PROC_*).</p><ul><li><code>cyclictest.c:2304</code> fd = open(&quot;/proc/loadavg&quot;, O_RDONLY, 0666);</li></ul></details><details><summary><b style='color:#2471a3'>INFO</b> CPU affinity <span class=n>x3</span></summary><p>Symbol found in the QNX SDP headers; likely supported. Verify behaviour. (Use ThreadCtl(_NTO_TCTL_RUNMASK, ...) (runmask) on QNX.)</p><ul><li><code>cyclictest.c:663</code> cpu_set_t mask;</li><li><code>cyclictest.c:673</code> CPU_SET(par-&gt;cpu, &amp;mask);</li><li><code>cyclictest.c:675</code> if (pthread_setaffinity_np(thread, sizeof(mask), &amp;mask) != 0)</li></ul></details>

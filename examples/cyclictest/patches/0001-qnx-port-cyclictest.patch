@@ -1,0 +1,80 @@
+diff --git a/src/cyclictest/cyclictest.c b/src/cyclictest/cyclictest.c
+index 58b56bc..6386572 100644
+--- a/src/cyclictest/cyclictest.c
++++ b/src/cyclictest/cyclictest.c
+@@ -57,7 +57,9 @@
+ #define CLOCK_AUX 16
+ #endif
+ 
++#ifndef __QNXNTO__
+ #define sigev_notify_thread_id _sigev_un._tid
++#endif
+ 
+ #ifdef __UCLIBC__
+ #define MAKE_PROCESS_CPUCLOCK(pid, clock) \
+@@ -484,12 +486,17 @@ static int raise_soft_prio(int policy, const struct sched_param *param)
+ 		return err;
+ 	}
+ 
++#ifdef __QNXNTO__
++	rlim.rlim_cur = rlim.rlim_max = RLIM_INFINITY;
++	err = 0;
++#else
+ 	err = getrlimit(RLIMIT_RTPRIO, &rlim);
+ 	if (err) {
+ 		err = errno;
+ 		err_msg_n(err, "WARN: getrlimit failed");
+ 		return err;
+ 	}
++#endif
+ 
+ 	soft_max = (rlim.rlim_cur == RLIM_INFINITY) ? (unsigned int)policy_max
+ 						    : rlim.rlim_cur;
+@@ -680,9 +687,16 @@ static void *timerthread(void *param)
+ 	sigprocmask(SIG_BLOCK, &sigset, NULL);
+ 
+ 	if (par->mode == MODE_CYCLIC) {
++#ifdef __QNXNTO__
++		/* QNX: deliver the timer signal to the thread that created the timer */
++		sigev.sigev_notify = SIGEV_SIGNAL_THREAD;
++		sigev.sigev_signo = par->signal;
++		sigev.sigev_code = 0;
++#else
+ 		sigev.sigev_notify = SIGEV_THREAD_ID | SIGEV_SIGNAL;
+ 		sigev.sigev_signo = par->signal;
+ 		sigev.sigev_notify_thread_id = stat->tid;
++#endif
+ 		if (timer_create(par->clock, &sigev, &timer))
+ 			fatal("timerthread%d: failed to create timer for clock %d, errno: %d\n",
+ 			      par->cpu, par->clock, errno);
+diff --git a/src/include/rt-utils.h b/src/include/rt-utils.h
+index e148dd7..501486e 100644
+--- a/src/include/rt-utils.h
++++ b/src/include/rt-utils.h
+@@ -24,7 +24,9 @@ int event_disable_all(void);
+ const char *policy_to_string(int policy);
+ uint32_t string_to_policy(const char *str);
+ 
++#ifndef __QNXNTO__
+ pid_t gettid(void);
++#endif
+ 
+ int parse_time_string(char *val);
+ int parse_mem_string(char *str, uint64_t *val);
+diff --git a/src/lib/rt-utils.c b/src/lib/rt-utils.c
+index aa70c78..caa23e8 100644
+--- a/src/lib/rt-utils.c
++++ b/src/lib/rt-utils.c
+@@ -288,10 +288,12 @@ uint32_t string_to_policy(const char *str)
+ 	return 0;
+ }
+ 
++#ifndef __QNXNTO__
+ pid_t gettid(void)
+ {
+ 	return syscall(SYS_gettid);
+ }
++#endif
+ 
+ /*
+  * parse an input value as a base10 value followed by an optional

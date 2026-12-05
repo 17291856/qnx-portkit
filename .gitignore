@@ -1,0 +1,5 @@
+__pycache__/
+upstream/
+build-*/
+*.pyc
+docs/ENV-NOTES.md
