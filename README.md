@@ -44,12 +44,12 @@ Options:
 
 ## Results on a real project
 
-Scanning upstream `rt-tests` v2.11 and then the QNX-ported `cyclictest` (`src/cyclictest` only, with `--include-dir` for the porting layer
-and `--assume-undefined HAVE_LIBCPUPOWER_SUPPORT`):
+Scanning upstream `rt-tests` v2.11 and then the QNX-ported `cyclictest` (`src/cyclictest` only, with `--include-dir` for the porting layer,
+`--assume-undefined HAVE_LIBCPUPOWER_SUPPORT` and `--compile-check --cflags=-DVERSION=2.11`):
 
 | Target | Port readiness | Blockers | Warnings | Info |
 |---|---|---|---|---|
-| `rt-tests` as released | 55/100 (blocked) | 56 | 15 | 75 |
+| `rt-tests` as released | 43/100 (blocked) | 58 | 15 | 75 |
 | `cyclictest` after the port | **98/100 (ready)** | 0 | 1 | 3 |
 
 Readiness only charges for what still needs a change: each distinct problem costs points once, plus a small amount for how

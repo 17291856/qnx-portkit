@@ -128,15 +128,16 @@ Abridged output:
 
 ```
 QNX portability report  (... source files)
-Port readiness: 55/100 (blocked)   blockers=56 warnings=15 info=75
+Port readiness: 43/100 (blocked)   blockers=58 warnings=15 info=75
 (symbols and headers verified against the QNX SDP)
 
-[BLOCKER] header not found in the QNX SDK  x27
+[BLOCKER] header not found in the QNX SDK  x52
   fix: This header does not exist for QNX. Provide a shim (see --include-dir), guard the include with
        #ifndef __QNXNTO__, or use the POSIX equivalent.
   src/lib/rt-utils.c:22  #include <sys/syscall.h>
   src/include/rt-numa.h:5  #include <numa.h>
 [BLOCKER] raw Linux syscall()  x4
+[BLOCKER] linked library not found in the QNX SDK  x2
 [INFO] CPU affinity  x73
   fix: Symbol found in the QNX SDP headers; likely supported. Verify behaviour. ...
 ```
@@ -182,7 +183,7 @@ Re-scan the port, telling the scanner about your shims and which feature macro i
 ```sh
 python3 -m portcheck rt-tests/src/cyclictest --sysroot "$QNX_TARGET" \
   --include-dir examples/cyclictest/compat --include-dir rt-tests/src/include \
-  --assume-undefined HAVE_LIBCPUPOWER_SUPPORT
+  --assume-undefined HAVE_LIBCPUPOWER_SUPPORT --compile-check --cflags=-DVERSION=2.11
 # Port readiness: 98/100 (ready)   blockers=0 warnings=1 info=3
 ```
 
