@@ -1,0 +1,63 @@
+QNX portability report  (34 source files)
+Port readiness: 44/100 (blocked)   blockers=42 warnings=15 info=75
+(symbols and headers verified against the QNX SDP)
+(2 Linux kernel-module files skipped, not user-space code: backfire/backfire.c, queuelat/targeted-ipi/targeted-ipi.c)
+(8 hits ignored: inside #if blocks that are not compiled on QNX)
+
+[BLOCKER] header not found in the QNX SDK  x36
+  fix: This header does not exist for QNX. Provide a shim (see --include-dir), guard the include with #ifndef __QNXNTO__, or use the POSIX equivalent.
+  ssdd/ssdd.c:38  #include <sys/ptrace.h>
+  sched_deadline/deadline_test.c:33  #include <sys/syscall.h>
+  sched_deadline/deadline_test.c:39  #include <sys/vfs.h>
+  sched_deadline/deadline_test.c:41  #include <linux/unistd.h>
+  sched_deadline/deadline_test.c:42  #include <linux/magic.h>
+  ... and 31 more
+
+[BLOCKER] raw Linux syscall()  x4
+  fix: Linux syscall numbers do not exist on QNX. Use the POSIX/QNX API.
+  include/rt-get_cpu.h:20  s = syscall(__NR_getcpu, &c, NULL, NULL);
+  lib/rt-utils.c:293  return syscall(SYS_gettid);
+  lib/rt-sched.c:21  return syscall(__NR_sched_setattr, pid, attr, flags);
+  lib/rt-sched.c:29  return syscall(__NR_sched_getattr, pid, attr, size, flags);
+
+[BLOCKER] linked library not found in the QNX SDK  x2
+  fix: -lrt has no librt.so/.a in the QNX sysroot. On QNX, POSIX real-time, threads and dl functions live in libc: drop -lrt/-lpthread/-ldl; provide or port other libraries, or make the dependency optional.
+  arch/android/Makefile:17  LIBS := $(filter-out -lrt,$(LIBS))
+  arch/android/Makefile:18  LIBS := $(filter-out -lpthread,$(LIBS))
+
+[WARN] /proc filesystem access  x8
+  fix: QNX /proc layout differs (per-PID dirs with devctl). Use sysconf(), getrusage() or devctl(DCMD_PROC_*).
+  sched_deadline/deadline_test.c:188  if ((fp = fopen("/proc/mounts", "r")) == NULL)
+  sched_deadline/deadline_test.c:1139  snprintf(file, 1024, "/proc/%d/sched", pid);
+  sched_deadline/deadline_test.c:1142  snprintf(file, 1024, "/proc/%d/status", pid);
+  sched_deadline/cyclicdeadline.c:103  if ((fp = fopen("/proc/mounts", "r")) == NULL)
+  cyclictest/cyclictest.c:2290  fd = open("/proc/loadavg", O_RDONLY, 0666);
+  ... and 3 more
+
+[WARN] /sys filesystem access  x7
+  fix: No sysfs on QNX. Use the relevant resource manager or hwinfo.
+  sched_deadline/deadline_test.c:521  #define CGROUP_PATH "/sys/fs/cgroup"
+  sched_deadline/cyclicdeadline.c:256  #define CGROUP_PATH "/sys/fs/cgroup"
+  rt-migrate-test/rt-migrate-test.c:42  "/sys/kernel/tracing/trace_marker",
+  queuelat/queuelat.c:334  fd = open("/sys/kernel/tracing/trace_marker", O_RDWR);
+  lib/rt-utils.c:56  if ((stat("/sys/kernel/tracing", &s) == 0) && S_ISDIR(s.st_mode)) {
+  ... and 2 more
+
+[INFO] CPU affinity  x73
+  fix: Symbol found in the QNX SDP headers; likely supported. Verify behaviour. (Use ThreadCtl(_NTO_TCTL_RUNMASK, ...) (runmask) on QNX.)
+  sched_deadline/deadline_test.c:169  static cpu_set_t *cpusetp;
+  sched_deadline/deadline_test.c:968  ret = sched_setaffinity(0, cpuset_size, cpusetp);
+  sched_deadline/deadline_test.c:970  perror("sched_setaffinity bind");
+  sched_deadline/deadline_test.c:987  ret = sched_setaffinity(0, cpuset_size, cpusetp);
+  sched_deadline/deadline_test.c:989  perror("sched_setaffinity unbind");
+  ... and 68 more
+
+[INFO] prctl()  x2
+  fix: Symbol found in the QNX SDP headers; likely supported. Verify behaviour. (Thread naming: pthread_setname_np(). Others have no equivalent.)
+  oslat/oslat.c:34  #include <sys/prctl.h>
+  signaltest/signaltest.c:25  #include <sys/prctl.h>
+
+Build system hints:
+  backfire/Makefile: Make: build with `make CC=qcc CXX=q++ ...` after sourcing qnxsdp-env.
+  queuelat/targeted-ipi/Makefile: Make: build with `make CC=qcc CXX=q++ ...` after sourcing qnxsdp-env.
+  arch/android/Makefile: Make: build with `make CC=qcc CXX=q++ ...` after sourcing qnxsdp-env.

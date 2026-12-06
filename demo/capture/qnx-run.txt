@@ -1,0 +1,11 @@
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+uname -a
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+# cyclictest --default-system -t1 -p80 -i1000 -l2000 -q
+WARN: not setting cpu_dma_latency from cyclictest
+WARN: High resolution timers not available
+T: 0 (    2) P:80 I:1000 C:   2000 Min:    506 Act:  568 Avg:  571 Max:    1025
+# echo ---DONE---
+---DONE---
+# qemu-system-x86_64: terminating on signal 15 from pid 918 (timeout)

@@ -1,0 +1,15 @@
+QNX portability report  (2 source files)
+Port readiness: 98/100 (ready)   blockers=0 warnings=1 info=3
+(symbols and headers verified against the QNX SDP)
+(ground truth: 1 C files compiled with qcc -fsyntax-only)
+(5 hits ignored: inside #if blocks that are not compiled on QNX)
+
+[WARN] /proc filesystem access  x1
+  fix: QNX /proc layout differs (per-PID dirs with devctl). Use sysconf(), getrusage() or devctl(DCMD_PROC_*).
+  cyclictest.c:2304  fd = open("/proc/loadavg", O_RDONLY, 0666);
+
+[INFO] CPU affinity  x3
+  fix: Symbol found in the QNX SDP headers; likely supported. Verify behaviour. (Use ThreadCtl(_NTO_TCTL_RUNMASK, ...) (runmask) on QNX.)
+  cyclictest.c:663  cpu_set_t mask;
+  cyclictest.c:673  CPU_SET(par->cpu, &mask);
+  cyclictest.c:675  if (pthread_setaffinity_np(thread, sizeof(mask), &mask) != 0)

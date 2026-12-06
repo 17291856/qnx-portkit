@@ -1,0 +1,5 @@
+[perms=755] bin/cyclictest=/mnt/c/Users/Ivan/Desktop/黑客松/qnx-portkit/examples/cyclictest/build-x86_64/cyclictest
+
+
+For full list of options, run "mkqnximage --options"
+image: /home/ivan/qnximg/output
