@@ -128,10 +128,10 @@ Abridged output:
 
 ```
 QNX portability report  (... source files)
-Port readiness: 43/100 (blocked)   blockers=58 warnings=15 info=75
+Port readiness: 44/100 (blocked)   blockers=42 warnings=15 info=75
 (symbols and headers verified against the QNX SDP)
 
-[BLOCKER] header not found in the QNX SDK  x52
+[BLOCKER] header not found in the QNX SDK  x36
   fix: This header does not exist for QNX. Provide a shim (see --include-dir), guard the include with
        #ifndef __QNXNTO__, or use the POSIX equivalent.
   src/lib/rt-utils.c:22  #include <sys/syscall.h>
@@ -148,6 +148,7 @@ How to read it:
 * **info (symbol found in the QNX SDP headers)** means the SDK declares it. A table of Linux APIs would have
   flagged `epoll`, `eventfd` and friends as blockers; the check against your SDK downgrades them. "Declared" is not
   "behaves identically", so test them.
+* Linux kernel-module files (`MODULE_LICENSE`, `<linux/module.h>`) are skipped: they run inside the kernel, not in user space.
 * Hits inside blocks that `qcc` does not compile (for example `#ifdef __UCLIBC__`) are ignored and counted.
 
 ## 5. Port it

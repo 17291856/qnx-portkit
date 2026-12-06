@@ -49,7 +49,7 @@ Scanning upstream `rt-tests` v2.11 and then the QNX-ported `cyclictest` (`src/cy
 
 | Target | Port readiness | Blockers | Warnings | Info |
 |---|---|---|---|---|
-| `rt-tests` as released | 43/100 (blocked) | 58 | 15 | 75 |
+| `rt-tests` as released | 44/100 (blocked) | 42 | 15 | 75 |
 | `cyclictest` after the port | **98/100 (ready)** | 0 | 1 | 3 |
 
 Readiness only charges for what still needs a change: each distinct problem costs points once, plus a small amount for how

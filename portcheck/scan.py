@@ -319,9 +319,20 @@ def make_header_text_loader(sysroot):
     return load
 
 
+KERNEL_RX = re.compile(r'#\s*include\s*<linux/(?:module|init|miscdevice|smp_lock|uaccess|spinlock)\.h>|MODULE_LICENSE\s*\(')
+
+
+def is_kernel_code(path):
+    """Linux kernel modules run inside the Linux kernel; they are not user-space code to port."""
+    try:
+        return bool(KERNEL_RX.search(open(path, encoding="utf-8", errors="replace").read()))
+    except OSError:
+        return False
+
+
 def scan(root, sysroot=None, include_dirs=None, undefined=None, compile_variant=None, cflags=None):
     USER_UNDEFINED.update(undefined or [])
-    findings, nfiles, builds, skipped = [], 0, [], 0
+    findings, nfiles, builds, skipped, kernel = [], 0, [], 0, []
     hdr = build_header_index(root, sysroot, include_dirs) if sysroot else None
     for d, dirs, files in os.walk(root):
         dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
@@ -329,6 +340,9 @@ def scan(root, sysroot=None, include_dirs=None, undefined=None, compile_variant=
             if f in BUILD_FILES:
                 builds.append((os.path.relpath(os.path.join(d, f), root).replace("\\", "/"), BUILD_FILES[f]))
             if os.path.splitext(f)[1].lower() in SRC_EXT:
+                if is_kernel_code(os.path.join(d, f)):
+                    kernel.append(os.path.relpath(os.path.join(d, f), root).replace("\\", "/"))
+                    continue
                 res = scan_file(os.path.join(d, f), root, hdr)
                 if len(res) == 3:
                     fs_, ok, sk = res
@@ -360,7 +374,7 @@ def scan(root, sysroot=None, include_dirs=None, undefined=None, compile_variant=
                 x["advice"] = "Symbol found in the QNX SDP headers; likely supported. Verify behaviour. (" + x["advice"] + ")"
     score, verdict = readiness(findings)
     return dict(root=os.path.abspath(root), files_scanned=nfiles, findings=findings, build_systems=builds,
-                score=score, verdict=verdict, compiled_files=compiled, sysroot=bool(sysroot), skipped_inactive=skipped)
+                score=score, verdict=verdict, compiled_files=compiled, sysroot=bool(sysroot), skipped_inactive=skipped, kernel_files=kernel)
 
 
 def report(res):
@@ -372,6 +386,8 @@ def report(res):
         out.append("(symbols and headers verified against the QNX SDP)")
     if res.get("compiled_files") is not None:
         out.append(f"(ground truth: {res['compiled_files']} C files compiled with qcc -fsyntax-only)")
+    if res.get("kernel_files"):
+        out.append(f"({len(res['kernel_files'])} Linux kernel-module files skipped, not user-space code: {', '.join(res['kernel_files'])})")
     if res.get("skipped_inactive"):
         out.append(f"({res['skipped_inactive']} hits ignored: inside #if blocks that are not compiled on QNX)")
     by = defaultdict(list)
