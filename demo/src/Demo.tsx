@@ -1,5 +1,7 @@
 import React from "react";
-import {AbsoluteFill, Sequence, useCurrentFrame, interpolate} from "remotion";
+import {AbsoluteFill, Sequence, useCurrentFrame, interpolate, Audio, staticFile} from "remotion";
+import narration from "../narration.json";
+import durations from "./durations.json";
 import {Terminal, Line} from "./Terminal";
 
 const S = 30;
@@ -91,23 +93,44 @@ const Port: React.FC = () => {
 };
 
 const parts: [number, React.ReactNode][] = [
-  [sec(5), <Big lines={["qnx-portkit"]} sub={["Check a Linux C project against your real QNX SDP 8.0, then port it.", "QNX Global Hackathon · Developer Tooling"]} />],
-  [sec(9), <Big lines={["Will it port to QNX?"]} sub={["API tables go stale: QNX 8.0 already declares epoll, eventfd, timerfd, signalfd, getrandom.", "portcheck asks your installed SDK, and can ask qcc itself."]} />],
-  [sec(25), <Bg><Caption text="Scan upstream rt-tests v2.11 against the QNX SDP 8.0 (output abridged)" /><div style={{marginTop: 100}}><Terminal title="portcheck: before" cmd='python3 -m portcheck rt-tests/src --sysroot "$QNX_TARGET"' lines={before} perLine={12} size={28} /></div></Bg>],
-  [sec(15), <Port />],
-  [sec(15), <Bg><Caption text="Same scan on the ported cyclictest, with qcc as ground truth" /><div style={{marginTop: 100}}><Terminal title="portcheck: after" cmd="python3 -m portcheck rt-tests/src/cyclictest --sysroot $QNX_TARGET --compile-check --cflags=-DVERSION=2.11 ..." lines={after} perLine={14} size={28} /></div></Bg>],
-  [sec(24), <Bg><Caption text="Ported cyclictest (built with qcc) running on QNX 8.0, x86_64 in QEMU. Real console output." /><div style={{marginTop: 100}}><Terminal title="QNX 8.0 serial console" cmd="uname -a" lines={run} perLine={30} size={30} highlight="T: 0" /></div></Bg>],
-  [sec(9), <Big lines={["github.com/17291856/qnx-portkit"]} sub={["portcheck: MIT · cyclictest port: GPL-2.0-or-later", "Limits: verified on x86_64 QEMU only; portcheck checks existence, not behaviour."]} />],
+  [0, <Big lines={["qnx-portkit"]} sub={["Check a Linux C project against your real QNX SDP 8.0, then port it.", "QNX Global Hackathon · Developer Tooling"]} />],
+  [0, <Big lines={["Will it port to QNX?"]} sub={["API tables go stale: QNX 8.0 already declares epoll, eventfd, timerfd, signalfd, getrandom.", "portcheck asks your installed SDK, and can ask qcc itself."]} />],
+  [0, <Bg><Caption text="Scan upstream rt-tests v2.11 against the QNX SDP 8.0 (output abridged)" /><div style={{marginTop: 40}}><Terminal title="portcheck: before" cmd='python3 -m portcheck rt-tests/src --sysroot "$QNX_TARGET"' lines={before} perLine={26} size={26} /></div></Bg>],
+  [0, <Port />],
+  [0, <Bg><Caption text="Same scan on the ported cyclictest, with qcc as ground truth" /><div style={{marginTop: 40}}><Terminal title="portcheck: after" cmd="python3 -m portcheck rt-tests/src/cyclictest --sysroot $QNX_TARGET --compile-check --cflags=-DVERSION=2.11 ..." lines={after} perLine={26} size={26} /></div></Bg>],
+  [0, <Bg><Caption text="Ported cyclictest (built with qcc) running on QNX 8.0, x86_64 in QEMU. Real console output." /><div style={{marginTop: 40}}><Terminal title="QNX 8.0 serial console" cmd="uname -a" lines={run} perLine={60} size={27} highlight="T: 0" /></div></Bg>],
+  [0, <Big lines={["github.com/17291856/qnx-portkit"]} sub={["portcheck: MIT · cyclictest port: GPL-2.0-or-later", "Limits: verified on x86_64 QEMU only; portcheck checks existence, not behaviour."]} />],
 ];
-export const TOTAL = parts.reduce((a, p) => a + p[0], 0);
+const durs = durations.map((d: number) => Math.ceil((d + 1.3) * S));
+export const TOTAL = durs.reduce((a: number, b: number) => a + b, 0);
+const Sub: React.FC<{text: string; dur: number; audio: number}> = ({text, dur, audio}) => {
+  const f = useCurrentFrame();
+  const sents = text.match(/[^.:]+[.:]?/g)!.map((x) => x.trim()).filter(Boolean);
+  const total = sents.reduce((a, x) => a + x.length, 0);
+  const span = audio * S;
+  let acc = 0, cur = sents[sents.length - 1];
+  for (const x of sents) { acc += (x.length / total) * span; if (f < acc + 8) { cur = x; break; } }
+  return (
+    <div style={{position: "absolute", bottom: 36, left: 0, right: 0, display: "flex", justifyContent: "center"}}>
+      <div style={{maxWidth: 1600, background: "#000b", color: "#fff", fontFamily: "sans-serif", fontSize: 34, padding: "10px 26px", borderRadius: 10, textAlign: "center", lineHeight: 1.3}}>{cur}</div>
+    </div>
+  );
+};
 export const Demo: React.FC = () => {
   let from = 0;
   return (
     <AbsoluteFill style={{background: "#0b1020"}}>
-      {parts.map(([d, el], i) => {
-        const s = <Sequence key={i} from={from} durationInFrames={d}><Fade dur={d}>{el}</Fade></Sequence>;
+      {parts.map(([, el], i) => {
+        const d = durs[i];
+        const seq = (
+          <Sequence key={i} from={from} durationInFrames={d}>
+            <Fade dur={d}>{el}</Fade>
+            <Audio src={staticFile(`narration/s${i}.wav`)} />
+            <Sub text={narration[i]} dur={d} audio={durations[i]} />
+          </Sequence>
+        );
         from += d;
-        return s;
+        return seq;
       })}
     </AbsoluteFill>
   );

@@ -1,0 +1,9 @@
+[
+"qnx-portkit. Check a Linux C project against your real QNX SDK, then port it.",
+"Will it port to QNX? Static API tables go stale. QNX eight point oh already declares epoll, eventfd and timerfd. Portcheck asks your installed SDK instead, and can ask the QNX compiler itself.",
+"Here is upstream rt-tests, version two point eleven. Portcheck verifies every symbol and header against the QNX SDP. It scores the project forty-four out of one hundred: blocked. Thirty-six missing headers, four raw Linux system calls, and libraries that QNX does not ship. Code that qcc would not compile is ignored, and so are Linux kernel modules.",
+"The port is an eighty line patch plus a header only porting layer. Missing headers get small shims. CPU affinity is built on ThreadCtl. Linux only scheduler constants are defined, the duplicate gettid is removed, and the timer uses the QNX signal type. Upstream is not forked.",
+"Scanning the ported cyclictest, with qcc as ground truth, gives ninety-eight out of one hundred. No blockers, and the compiler reports no errors. The one remaining warning is a read of slash proc slash loadavg.",
+"And here it is running on QNX eight point oh, x86 sixty-four in QEMU. This is real console output. The latencies come from an emulated machine, so they are not QNX performance. The point is that the ported tool runs.",
+"Everything is open source on GitHub: portcheck under MIT, the cyclictest port under GPL. It is verified on x86 sixty-four in QEMU only, and portcheck checks that things exist, not that they behave identically."
+]

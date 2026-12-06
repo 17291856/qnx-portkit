@@ -25,7 +25,7 @@ export const Terminal: React.FC<{title: string; cmd: string; lines: Line[]; perL
         <span style={{width: 14, height: 14, borderRadius: 7, background: "#ff5f56"}} /><span style={{width: 14, height: 14, borderRadius: 7, background: "#ffbd2e"}} /><span style={{width: 14, height: 14, borderRadius: 7, background: "#27c93f"}} />
         <span style={{marginLeft: 16}}>{title}</span>
       </div>
-      <div style={{padding: "22px 30px", fontFamily: "Consolas, 'Courier New', monospace", fontSize: size, lineHeight: 1.38, color: "#c9d1d9", minHeight: 640, whiteSpace: "pre"}}>
+      <div style={{padding: "22px 30px", fontFamily: "Consolas, 'Courier New', monospace", fontSize: size, lineHeight: 1.38, color: "#c9d1d9", minHeight: 600, whiteSpace: "pre"}}>
         <div><span style={{color: "#7ee787"}}>$ </span>{cmd.slice(0, typed)}{typed < cmd.length || f % 30 < 15 ? "▌" : ""}</div>
         {lines.slice(0, shown).map((l, i) => (
           <div key={i} style={{color: colorOf(l.t, l.c), fontWeight: l.t.startsWith("Port readiness") || (highlight && l.t.includes(highlight)) ? 700 : 400, background: highlight && l.t.includes(highlight) ? "#1f6feb55" : undefined}}>{l.t || " "}</div>
